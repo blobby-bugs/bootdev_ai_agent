@@ -11,12 +11,15 @@ def get_files_info(working_directory, directory="."):
     if not os.path.isdir(target_path):
         return f"Error: \"{directory}\" is not a directory"
     
-    dir_contents = ""
-    for f in os.listdir(target_path):
-        file = os.path.join(target_path, f)
-        file_size = os.path.getsize(file)
-        is_dir = os.path.isdir(file)
-        dir_contents += f"\n- {f}: file_size={file_size} bytes, is_dir={is_dir}"
-    return dir_contents.strip()
+    try:
+        dir_contents = ""
+        for f in os.listdir(target_path):
+            file = os.path.join(target_path, f)
+            file_size = os.path.getsize(file)
+            is_dir = os.path.isdir(file)
+            dir_contents += f"\n- {f}: file_size={file_size} bytes, is_dir={is_dir}"
+        return dir_contents.strip()
+    except:
+        return f"Error: Failed to read \"{directory}\""
 
 
