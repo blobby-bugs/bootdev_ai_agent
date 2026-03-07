@@ -19,7 +19,7 @@ def get_files_info(working_directory, directory="."):
             is_dir = os.path.isdir(file)
             dir_contents += f"\n- {f}: file_size={file_size} bytes, is_dir={is_dir}"
         return dir_contents.strip()
-    except:
-        return f"Error: Failed to read \"{directory}\""
+    except Exception as e:
+        return f"Error: Failed to read \"{directory}\": {e}"
 
 

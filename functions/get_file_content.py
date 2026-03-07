@@ -18,5 +18,5 @@ def get_file_content(working_directory, file_path):
                 file_contents += f"[...File \"{file_path}\" truncated at {MAX_CHARS} characters]"
 
         return file_contents
-    except:
-        return "Error: Could not read file."
+    except Exception as e:
+        return f"Error: Could not read file. {e}"
