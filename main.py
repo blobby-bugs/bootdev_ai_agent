@@ -4,7 +4,7 @@ from google import genai
 from google.genai import types
 import argparse
 from prompts import system_prompt
-from call_function import available_functions
+from call_function import available_functions, call_function
 
 #get API key from .env
 load_dotenv()
@@ -39,14 +39,24 @@ if not client_response.usage_metadata:
 prompt_tokens = client_response.usage_metadata.prompt_token_count
 response_tokens = client_response.usage_metadata.candidates_token_count
 
-#print output
+#handle output
 if verbose:
     print(f"User prompt: {contents}")
     print(f"Prompt tokens: {prompt_tokens}")
     print(f"Response tokens: {response_tokens}")
 if client_response.function_calls:
+    function_call_responses = []
     for call in client_response.function_calls:
-        print(f"Calling function: {call.name}({call.args})")
+        function_call_result = call_function(call)
+        if not function_call_result.parts:
+            raise Exception("Error: Function call parts empty")
+        if not function_call_result.parts[0].function_response:
+            raise Exception("Error: no function response in function call parts")
+        if not function_call_result.parts[0].function_response.response:
+            raise Exception("Error: no function result in function response in function call parts")
+        function_call_responses.append(function_call_result.parts[0])
+    if verbose:
+        print(f" -> {function_call_result.parts[0].function_response.response}")
 else:
     print("Response:")
     print(client_response.text)
