@@ -12,7 +12,7 @@ def write_file(working_directory, file_path, content):
     if os.path.isdir(target_path):
         return f'Error: Cannot write to "{file_path}" as it is a directory'
     
-    os.makedirs(file_path, exist_ok=True)
+    os.makedirs(os.path.dirname(target_path), exist_ok=True)
 
     try:
         with open(target_path, "w") as file:
