@@ -1,5 +1,7 @@
 import os
 from config import MAX_CHARS
+from google import genai
+from google.genai import types
 
 def get_file_content(working_directory, file_path):
     working_dir_abs = os.path.abspath(working_directory)
@@ -20,3 +22,18 @@ def get_file_content(working_directory, file_path):
         return file_contents
     except Exception as e:
         return f"Error: Could not read file. {e}"
+
+
+schema_get_file_content = types.FunctionDeclaration(
+    name="get_file_content",
+    description="Reads the content of files in a specified directory relative to the working directory",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="File path to read content from, relative to the working directory",
+            ),
+        },
+    ),
+)

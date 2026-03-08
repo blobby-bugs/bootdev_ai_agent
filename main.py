@@ -3,6 +3,8 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 import argparse
+from prompts import system_prompt
+from call_function import available_functions
 
 #get API key from .env
 load_dotenv()
@@ -26,7 +28,12 @@ messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)]
 
 #generate response
 client_response = client.models.generate_content(
-    model=model, contents=messages)
+    model=model,
+    contents=messages,
+    config=types.GenerateContentConfig(
+        tools=[available_functions],
+        system_instruction=system_prompt)
+    )
 if not client_response.usage_metadata:
     raise RuntimeError("no usage metadata found")
 prompt_tokens = client_response.usage_metadata.prompt_token_count
@@ -37,5 +44,9 @@ if verbose:
     print(f"User prompt: {contents}")
     print(f"Prompt tokens: {prompt_tokens}")
     print(f"Response tokens: {response_tokens}")
-print("Response:")
-print(client_response.text)
+if client_response.function_calls:
+    for call in client_response.function_calls:
+        print(f"Calling function: {call.name}({call.args})")
+else:
+    print("Response:")
+    print(client_response.text)
